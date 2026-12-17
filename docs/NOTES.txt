@@ -1,0 +1,12 @@
+Build: see build.bat / build.sh in the repo root.
+C64 (SF/FP game image): entry $1786, name $0C24, restart $0A03, score $66-$6B, crew idx $1C, cond $58, humans $56/$1542[6], level $62.
+ Music = pulse (0x41) voices 1-2 via resonant LP filter (writer $1900-$1BFF); sfx = noise (0x81) voice 3 + saw voice 2 ($3000-$33FF).
+Apple: controls - button0 fire, button1 (on release) grenade, both buttons = crew select ($D132), ESC pause, Ctrl-S sound mode, Ctrl-T click, R/Ctrl-R resign -> stats $F7C2.
+ Sound engine: $DB59 start (X pattern via $DBC1/$DBA9, Y sweep), $DB2E step reads $DCE0[$02] (0=end; idle ambient alternates 18/10 every ~5 frames), $DB08 click player.
+ FM/MIDI hook those (app.c a2_sound_hook -> snd_apple_step/event). Speaker never produces steady tones.
+
+C64 SID for the Apple version (src/sidecar.c, Preview 7)
+  Sound-only C64 booted from the C64 game image to its entry, then only its sound code is called:
+  per 50 Hz tick: $19A7 (music, ends via $1948 voice-3 sweep, RTI) + $1948 x2; effects:
+  $30B6 X=type (noise shot), $30D5 X=type (hit), sweeps via $5C/$5D (rescue 1/$96, teleport 2/$14, select 3/$0A).
+  Apple $DB59 call site (return addr - 2) chooses the effect: see a2_to_sid() in app.c.

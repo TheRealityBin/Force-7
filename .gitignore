@@ -1,0 +1,32 @@
+# build output
+build/
+*.exe
+*.pdb
+*.o
+*.obj
+
+# files the game creates next to the exe
+force7.ini
+force7.log
+data/
+saves/
+
+# game images - never commit these
+*.t64
+*.d64
+*.prg
+*.woz
+*.dsk
+*.do
+*.po
+*.2mg
+roms/*
+!roms/PUT_YOUR_FILES_HERE.txt
+
+# release zips go on the Releases page, not in the repo
+*.zip
+
+__pycache__/
+*.pyc
+.vs/
+.vscode/

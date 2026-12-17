@@ -1,0 +1,1 @@
+Put your own Force 7 files here (C64 .t64/.d64/.prg, Apple II .woz/.dsk/.do/.po/.2mg - zipped is fine).
