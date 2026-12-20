@@ -1,0 +1,19 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "Force 7",
+  "wikidata": "Q101647489",
+  "system": ["Commodore 64", "Apple II"],
+  "type": "recomp",
+  "status": "released",
+  "approach": "Native C runtime: 6502 core with reimplemented C64 KERNAL/BASIC and Apple II Monitor/boot calls; static 6502-to-C translation planned",
+  "original": [
+    {"region": "PAL", "revision": "Future Projects crack (T64)", "sha1": "34c88b5ab1416a5d6c9be6d8912fbab3fd75af46"},
+    {"region": "USA", "revision": "Silicon Force / FP D64 (FORCE SEVEN +)", "sha1": "409dcf760e3c770d796789e16a3868f9ad3b6200"},
+    {"region": "USA", "revision": "Apple IIe 128K original, WOZ (uncracked)", "sha1": "c248796aa3ef777c00447a4e3049dbd074a16a18"}
+  ],
+  "targets": ["Windows"],
+  "maintainers": [{"name": "TheRealityBin", "link": "https://github.com/TheRealityBin"}],
+  "help": ["An uncracked Commodore 64 disk image for archiving", "Bug reports (attach force7.log)"],
+  "links": [{"label": "Releases", "url": "https://github.com/TheRealityBin/Force-7/releases"}],
+  "notes": "One launcher for both versions. Restores the C64 intro/name entry and end-of-game statistics lost in the cracks. SID, AdLib, Sound Blaster and General MIDI sound; C64 SID sound for the Apple version."
+}
