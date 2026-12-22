@@ -1,91 +1,144 @@
-# Force 7 – Windows PC Recompilation / Restoration
+# Ace Combat 3: Electrosphere — Windows PC recomp (Beta 1.1)
 
-A native Windows version of **Force 7** (Datasoft, 1987), covering both the **Commodore 64** and **Apple IIe** releases. Made with help from Claude AI.
+**[Download the beta from Releases](../../releases)**
 
-The game runs natively, so no emulator or system ROMs are needed. The C64 KERNAL/BASIC and Apple II Monitor/boot-PROM calls the game makes are reimplemented. **No game files are included: you need your own copy of Force 7.**
+This is a **public beta**: see `BETA_NOTES.md` for what to test and how to report problems.
 
-**[Download the latest release](../../releases/latest)**
+A static recompilation of the PlayStation game *Ace Combat 3: Electrosphere* to native Windows, with:
 
-## Features
+- **Both versions** from one launcher: **Japan** (2 discs, the full story version) and **USA** (1 disc).
+- **Widescreen** (16:9, 16:10, 21:9) with a genuinely wider 3D view; the HUD stays 4:3 and centred,
+  and target labels follow the planes.
+- **High resolution** (2x–9x the original 240 lines), multithreaded, with optional perspective-correct textures
+  (on by default; `[video] perspective=0` restores the PS1's affine look) and the original pixel art.
+- **English for the Japanese version**: the game's text pictures (menus, messages, mail, news, briefings, radio
+  comm window) are re-drawn in English in the game's own font from your disc at build time, plus voice subtitles.
+  All story text is covered: radio lines, mail, news, briefings, debriefings, the encyclopedia, labels.
+- **Language packs** in the same table format (original beside translation) for both text and subtitles.
+- Memory-card saves stored as standard `.mcr` card images in `saves\`.
+- A **model viewer and exporter** for every 3D model in the game (glTF `.glb`).
+- A **music player and exporter** ("Sound Room") for all of the game's music, saving WAV or FLAC.
 
-- **Both versions in one launcher.** Drop in your C64 and/or Apple II files and the launcher finds and extracts every version it recognises. Zips work too, even nested ones.
-- **The uncracked Apple original boots from a WOZ image.** The disk is emulated bit by bit, so the copy protection passes as it does on real hardware.
-- **The C64 intro is restored.** The cracks removed the original loader. Its copyright, credits and story screens and the "User's Name" entry are rebuilt, and your name is passed into the game.
-- **The C64 end-of-game panel is restored.** It shows Squadron Statistics, as described in the C64 manual.
-- **Sound options:**
-  - **C64:** original SID (6581 or 8580), AdLib FM, Sound Blaster (FM + digital effects) or General MIDI. Music and effects can go to different devices.
-  - **Apple:** original speaker, FM or MIDI. **C64 SID** also unlocks when a C64 version is present: the Apple game then plays with the C64 version's own music and effects.
-- **Controls:** XInput controller support.
-- **Saves and rewind:** save states (9 slots), rewind and fast forward.
-- **Extras:**
-  - C64 cheats (the same patches as the D64 trainer).
-  - The C64 instruction manual, when the trainer edition is present.
-  - Scanlines, and a colour/green/white Apple monitor.
+Nothing from the game is included. You build it from **your own disc images**; the game code is read
+from the discs and recompiled on your machine.
 
-## Quick start
+## Getting started
 
-1. Download the zip from **Releases** and unzip it anywhere.
-2. Put your Force 7 files in the `roms` folder, or drag them onto the window:
-   - C64: `.t64` `.d64` `.prg`
-   - Apple II: `.woz` (recommended) `.dsk` `.do` `.po` `.2mg`
-3. Run `force7.exe`, pick a version and options, and play.
+1. Unzip the release anywhere (a folder you can write to, not `Program Files`).
+2. Put your own disc rips in the **`roms`** folder: `.cue` + `.bin` (raw MODE2/2352, the usual Redump-style rip).
+   Japan disc 1 (+ disc 2) and/or the USA disc; subfolders are fine. They are recognised automatically.
+   Disc 2 is only needed for the second half of the Japanese game.
+3. Run **AC3Launcher.exe**, pick the version and options, press **Play**.
 
-The full controls, launcher options and command-line switches are in [docs/README.txt](docs/README.txt). That file is also included in the release zip.
+The first time you play a version, the launcher builds it from your disc (a progress window shows this; a few
+minutes, once): it reads the game program from the disc, recompiles it to C, compiles that with the bundled
+compiler (`compiler\zig`), and for the Japanese version renders the English text images in the game's own font.
+The result (`ac3.exe` / `ac3_us.exe`, `lang\text_en.act`, `assets\font\hudfont.fnt`) stays in the folder, so later
+launches start right away. **Rebuild...** in the launcher redoes it; `cache\build.log` has the details if
+anything goes wrong.
 
-## Recognised releases
+`.iso`, `.chd`, `.pbp` and compressed archives are not supported: the game streams CD-XA audio and video sectors
+that only a raw `.bin` keeps.
 
-| Platform | Release | Notes |
-|---|---|---|
-| C64 | Future Projects crack (T64) | Crack intro can be skipped |
-| C64 | D64 "FORCE SEVEN +" (Silicon Force / FP) | Crack intro and trainer menu can be skipped |
-| C64 | D64 trainer edition "FORCE SEVEN+" | Runs through its own menus; also provides the manual |
-| Apple IIe | Coast to Coast crack | Crack screen can be skipped |
-| Apple IIe | Original, WOZ | Uncracked; copy protection intact |
-| Apple IIe | Original `.dsk` dump | Listed but can't boot: a sector image can't hold the protection. Use the WOZ |
+### Building by hand (developers)
 
-Other versions still run with generic settings. The launcher shows their CRC; please report it in an issue so a profile can be added.
+`python build.py --jp1 disc1.bin [--jp2 disc2.bin] [--usa usa.bin]` does the same with Python and a MinGW-w64 GCC.
+The launcher's built-in builder (`src/builder/gen_core.c`) is a C port of `recomp/discover.py`,
+`recomp/recompile.py`, `tools/font_from_disc.py` and `tools/textpack.py` and produces byte-identical output;
+`ac3gen` (`src/builder/gen_cli.c`) is its command-line front end.
 
-## Help wanted
+## Launcher options
 
-- **An uncracked C64 copy.** I own the original C64 version, and elements seem to have been removed in the cracks. I've restored what I could, but I'm not sure of everything that changed. I couldn't dump my own copy because of its copy protection. If you have an archived uncracked C64 image, please get in touch.
-- **Bug reports.** Please open an issue and attach `force7.log` from the program folder; it records extraction, patches and anything unexpected.
-
-## Building from source
-
-The source is plain C (C11) with a Win32 front end. There are no dependencies beyond the Windows system libraries.
-
-**Windows:** install [Zig](https://ziglang.org/) via `pip install ziglang`, or MinGW-w64 gcc. Then run:
-
-    build.bat
-
-**Linux / macOS** (cross-compiling with zig):
-
-    pip install ziglang
-    ./build.sh
-
-The exe is written to `build/force7.exe`. Every push is also built automatically by GitHub Actions, and pushing a `v*` tag attaches the zip to a release.
-
-### Layout
-
-| Path | Contents |
+| Setting | Choices |
 |---|---|
-| `src/cpu6502.*` | NMOS 6502 core, including illegal opcodes (passes Klaus Dormann's functional test) |
-| `src/c64.*` | C64: VIC-II, CIA, native KERNAL/BASIC calls, T64/D64 loading |
-| `src/apple2.*` | Apple IIe 128K: video modes, Disk II, WOZ bit-level reader, native Monitor calls |
-| `src/sid.*`, `src/opl.*` | SID emulation and an OPL2 (AdLib) FM synth |
-| `src/sndroute.*` | Splits music from effects; SID → FM / MIDI / Sound Blaster translation |
-| `src/sidecar.*` | The sound-only C64 that gives the Apple version C64 sound |
-| `src/app.*` | Launcher, release profiles, restored intro/end screens, cheats, saves |
-| `src/rewind.*`, `src/media.*`, `src/unzip.*` | Rewind buffer, disk image parsing, zip reader |
-| `src/platform_win32.c` | Window, audio, input, MIDI |
-| `tools/` | Python helpers: 6502 disassembler, WOZ inspectors, font generator |
-| `tests/` | Linux test harnesses (see [tests/README.md](tests/README.md)) |
-| `docs/NOTES.txt` | Reverse-engineering notes: game addresses, sound engine, controls |
+| Version | Japan (2 discs) / USA |
+| Text language (Japan) | Japanese (original) / English / Custom language pack |
+| Voice subtitles | Off / Radio & voiced messages / All voice (adds news, ads, intro); speaker names on/off; position |
+| Display | Aspect 4:3 (original), 16:9, 16:10, 21:9; resolution native–9x; fullscreen |
 
-### Status
+## Controls
 
-In this version, the game's 6502 code runs on a cycle-counted 6502 core inside the native runtime. A static 6502 → C translation of the game code is planned next.
+Keyboard (default) — rebindable in `ac3.ini` under `[keys]` (virtual-key codes):
 
-## Legal
+| PlayStation | Keys |
+|---|---|
+| D-pad | Arrow keys / W A S D |
+| Cross / Circle / Square / Triangle | K / L / J / I |
+| L1 / R1 | Q / E |
+| L2 / R2 | 1 / 3 |
+| Start / Select | Enter / Backspace |
 
-Force 7 is © 1987 Datasoft. This project contains no game code or data. It needs a copy of the game you own, and every file it reads comes from you.
+An XInput gamepad (Xbox-style) works out of the box. **F2** swaps discs (Japanese version, when the game asks
+for disc 2). **F11** or **Alt+Enter** toggles fullscreen. **F4** tints everything drawn as 2D red and 3D blue (debug view for widescreen problems). **F3** shows, in the title bar, the frame rate, the work per
+frame split into game and drawing time, and how many frames per second reach the screen.
+
+### Performance settings (`ac3.ini`, `[video]`)
+
+| Key | Default | Meaning |
+|---|---|---|
+| `threads` | all cores (up to 8) | Render threads for the high-resolution renderer; `1` turns threading off |
+| `present` | `auto` | `auto` = OpenGL window output, `gdi` = plain GDI (if OpenGL misbehaves on your driver) |
+| `smooth` | `1` | Linear filtering when the window is larger than the frame; `0` = sharp pixels |
+| `vsync` | `1` | Wait for the monitor refresh when showing a frame (on its own thread, it never slows the game); `0` = off |
+| `supersample` | `1` | A frame at least twice the window size (e.g. 9x on a 1080p screen) is averaged down before display: smoother edges, less GPU upload |
+| `perspective` | `1` | Perspective-correct textures on 3D polygons (no texture bending on big close-up surfaces); `0` = the PS1's original affine look |
+| `show_perf` | `0` | `1` = start with the F3 readout on |
+
+The high-resolution renderer is a CPU rasterizer; frame cost scales with resolution, so if a high scale is
+slow on your machine, try one step lower (3x = 720p already looks sharp at 1080p; 4x matches a 1080p screen, higher
+scales are supersampled down to the window). 480-line menu screens are drawn
+at the same output height as the 3D screens (e.g. 960 lines at 4x), not twice it.
+
+## Model viewer and exporter
+
+`AC3ModelViewer.exe` shows every 3D model in the game, read straight from the disc images in `roms\` (Japan disc
+1/2 and/or USA; duplicates across discs are merged, about 1,170 models with all three discs).
+
+- **List:** grouped as hangar aircraft, encyclopedia, mission packages, cutscene sets, menus, briefings and story
+  scenes, with a search box (matches names, groups and archive paths such as `014/003`).
+- **View:** textures (sharp or smooth), the game's baked shading, wireframe, back-face culling, grid, auto-rotate.
+- **Export:** the current model or all of them to glTF binary (`.glb`) with their textures embedded. The files open in
+  Blender and other glTF viewers; front faces +Z, up +Y, 1 unit = 1/16 m (an aircraft comes out about 15-20 m long).
+  The game's per-vertex shading is kept as vertex colours, materials are unlit.
+- **Controls:** left-drag orbit, right-drag pan, wheel zoom, Up/Down (or PgUp/PgDn) previous/next model,
+  F frame, Space auto-rotate, W wireframe, T textures, F12 screenshot (`screenshots\`), Ctrl+E export.
+
+`ac3modeltool.exe` is the command-line version: `ac3modeltool list <disc...>`, `ac3modeltool export <folder> <disc...>`,
+`ac3modeltool one <index> <file.glb> <disc...>`.
+
+Terrain is not included yet (it uses a separate tile format).
+
+## Sound Room (music player and exporter)
+
+`AC3MusicPlayer.exe` plays the game's music straight from the disc images in `roms\`, in a screen styled after the
+game's HUD and drawn with the game's own fonts (read from your disc, nothing bundled).
+
+- **Tracks:** every in-mission music track (35 on the two Japan discs, 39 on the USA disc) and the soundtrack of
+  every movie. With Japan and USA discs together, music that is identical on both is listed once.
+  The game has no track titles on disc, so tracks are numbered in disc order (Mission BGM 01, 02, ...).
+- **Playing:** double-click or Enter to play, Space pause, Left/Right seek 5 s, click the bar to seek, Repeat loops
+  the track (otherwise the list plays on). Tabs (or Tab) switch between All, Music and Movies.
+- **Export:** the current track, or every track in the current tab, as WAV or FLAC (lossless, tagged), at the
+  original sample rate (37.8 kHz, two tracks at 18.9 kHz). The audio is the disc's CD-XA ADPCM decoded bit-exactly;
+  nothing is resampled. Trailing silence is trimmed.
+- **Keys:** Up/Down select, PgUp/PgDn page, N/P next/previous, R repeat, S stop, +/- volume, F11 window size.
+
+`ac3musictool.exe` is the command-line version: `ac3musictool list <disc...>`, `ac3musictool export <wav|flac> <folder> <disc...>`,
+`ac3musictool one <index> <file.wav|file.flac> <disc...>`.
+
+## Language packs
+
+`lang\custom_pack_template.tsv` lists every voice line: `id`, the original Japanese, an empty `translation`
+column, and the English for reference. Fill in `translation`, save as UTF-8 TSV, then pick
+**Custom language pack** in the launcher and browse to the file. Lines left empty fall back to English.
+Use the Latin characters the game font has (A–Z, a–z, 0–9 and common punctuation).
+
+Text pictures: copy `lang\custom_text_template.tsv` to `mypack_text.tsv` next to your subtitle pack `mypack.tsv`
+and fill in `translation` (empty lines fall back to English; `~` blanks a line). When you play with the Custom
+option, the launcher renders `mypack_text.act` from it (again whenever the .tsv changes) and loads both.
+
+## Status
+
+Playable from boot through menus, saving and loading, and into missions on both versions.
+Known gaps: analog stick is mapped to the D-pad. The translated text has
+been checked as rendered images, and in game through Mission 1.
